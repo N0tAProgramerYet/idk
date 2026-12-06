@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <title>КиноРейтинг — что посмотреть сегодня?</title>
+  <meta name="description" content="Кинокаталог школьного киноклуба: 20 фильмов, время, рейтинг и постеры. Выберите фильм на вечер за два шага.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <style>
+    /* =====================================================
+       Основа
+       ===================================================== */
+
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d12;
+      --panel: #151a23;
+      --panel-2: #1b2029;
+      --line: #29303d;
+      --text: #f6f1e7;
+      --muted: #a9b1c0;
+      --muted-2: #7d8595;
+      --gold: #f3c64e;
+      --gold-2: #ffd97a;
+      --wrap: 1180px;
+      --font: system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+      --serif: Georgia, 'Times New Roman', serif;
+    }
+
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 520px at 50% -14%, rgba(243, 198, 78, .16), transparent 62%),
+        radial-gradient(820px 600px at 104% 18%, rgba(96, 74, 190, .12), transparent 60%),
+        radial-gradient(720px 520px at 50% 108%, rgba(243, 198, 78, .05), transparent 65%);
+    }
+
+    ::selection { background: rgba(243, 198, 78, .32); color: #fff; }
+
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+    button, input, select { font-family: inherit; }
+
+    button { color: inherit; }
+
+    img, svg { display: block; }
+
+    .wrap { width: min(var(--wrap), 100% - 48px); margin-inline: auto; }
+
+    #pick, #result, #catalog, #top3 { scroll-margin-top: 92px; }
+
+    .skip-link {
+      position: fixed;
+      top: -64px;
+      left: 20px;
+      z-index: 300;
+      padding: 10px 18px;
+      border-radius: 0 0 10px 10px;
+      background: var(--gold);
+      color: #17120a;
+      font-weight: 700;
+      text-decoration: none;
+      transition: top .2s ease;
+    }
+    .skip-link:focus { top: 0; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      color: var(--gold);
+      font-size: .66rem;
+      font-weight: 800;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: currentColor;
+      flex: none;
+    }
+
+    /* =====================================================
+       Шапка
+       ===================================================== */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 70;
+      background: rgba(10, 10, 15, .78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      height: 72px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: none;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      flex: none;
+      color: var(--gold);
+      border: 1px solid rgba(243, 198, 78, .35);
+      background: linear-gradient(145deg, rgba(243, 198, 78, .22), rgba(243, 198, 78, .04));
+    }
+    .logo-mark svg { width: 22px; height: 22px; }
+
+    .logo-text strong {
+      display: block;
+      font-size: .88rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+    }
+    .logo-text small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: .56rem;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: flex;
+      gap: 26px;
+      margin-left: auto;
+    }
+    .nav a {
+      position: relative;
+      padding: 6px 0;
+      color: var(--muted);
+      font-size: .86rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      transition: width .22s ease;
+    }
+    .nav a:hover { color: var(--text); }
+    .nav a:hover::after { width: 100%; }
+
+    .list-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .03);
+      color: var(--text);
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .list-btn:hover {
+      border-color: rgba(243, 198, 78, .5);
+      background: rgba(243, 198, 78, .08);
+    }
+    .list-btn svg { width: 16px; height: 16px; color: var(--gold); }
+    .list-btn .count {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--gold);
+      color: #17120a;
+      font-size: .68rem;
+      font-weight: 800;
+    }
+
+    /* =====================================================
+       Первый экран
+       ===================================================== */
+
+    .hero {
+      padding: 46px 0 0;
+      text-align: center;
+    }
+
+    .hero .eyebrow { justify-content: center; }
+
+    .hero h1 {
+      margin: 12px auto 12px;
+      max-width: 980px;
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(2.9rem, 6vw, 5rem);
+      line-height: .99;
+      letter-spacing: -.02em;
+    }
+    .hero h1 em {
+      font-style: italic;
+      background: linear-gradient(100deg, #f8e3ab, var(--gold) 58%, #b8812a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: 0 auto;
+      color: #d8d3e0;
+      font-size: clamp(1.02rem, 1.5vw, 1.24rem);
+      font-weight: 500;
+    }
+
+    /* =====================================================
+       Подбор: два шага
+       ===================================================== */
+
+    .picker {
+      max-width: 980px;
+      margin: 24px auto 0;
+      text-align: left;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(25, 25, 35, .94), rgba(16, 16, 23, .94));
+      box-shadow: 0 34px 80px -52px #000, inset 0 1px 0 rgba(255, 255, 255, .05);
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+      padding: 17px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(243, 198, 78, .4);
+      background: rgba(243, 198, 78, .13);
+      color: var(--gold);
+      font-size: .8rem;
+      font-weight: 800;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: .95rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #1b2029;
+      color: #ded9e6;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+    }
+    .chip:hover {
+      background: #242b36;
+      border-color: rgba(255, 255, 255, .22);
+    }
+    .chip:active { transform: scale(.98); }
+    .chip.active {
+      background: linear-gradient(135deg, #f4d27a, #e0a83a);
+      border-color: transparent;
+      color: #17120a;
+      box-shadow: 0 10px 26px -12px rgba(243, 198, 78, .75);
+    }
+
+    .chip-count {
+      min-width: 22px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .07);
+      color: var(--muted);
+      font-size: .67rem;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .chip.active .chip-count {
+      background: rgba(23, 18, 10, .17);
+      color: #17120a;
+    }
+
+    .picker-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, .02);
+    }
+
+    .match-line {
+      margin: 0;
+      color: var(--muted);
+      font-size: .86rem;
+    }
+    .match-line b {
+      margin: 0 2px;
+      color: var(--gold-2);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .link-btn {
+      padding: 4px;
+      border: 0;
+      background: none;
+      color: var(--gold-2);
+      font-size: .8rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .link-btn:hover { color: #ffe6a3; }
+
+    /* =====================================================
+       Совет на вечер
+       ===================================================== */
+
+    .result { padding-top: 28px; }
+
+    .pick {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid rgba(243, 198, 78, .28);
+      border-radius: 26px;
+      background: linear-gradient(150deg, #1b2029, #0f131a);
+      box-shadow: 0 36px 90px -56px #000;
+      animation: rise .45s both;
+    }
+
+    .pick-poster {
+      position: relative;
+      min-height: 440px;
+      cursor: pointer;
+    }
+    .pick-poster .cover { position: absolute; inset: 0; }
+
+    .pick-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      padding: 34px 36px;
+    }
+
+    .pick-title {
+      margin: 12px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 2.8vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+    }
+
+    .title-btn {
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: color .2s ease;
+    }
+    .title-btn:hover { color: var(--gold-2); }
+
+    .pick-duration {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+    .pick-duration svg { width: 14px; height: 14px; }
+
+    .pick-rating { max-width: 320px; margin-top: 18px; }
+
+    .pick-synopsis {
+      margin: 18px 0 24px;
+      max-width: 62ch;
+      color: #cbc6d4;
+      font-size: .94rem;
+      line-height: 1.75;
+    }
+
+    .pick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pick-note {
+      margin: 14px 0 0;
+      color: var(--muted-2);
+      font-size: .74rem;
+    }
+
+    /* =====================================================
+       Блок рейтинга — одинаковый на всех карточках
+       ===================================================== */
+
+    .rating-block { margin-top: 16px; }
+
+    .card .rating-block {
+      margin-top: auto;
+      padding-top: 14px;
+    }
+
+    .rating-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rating-label {
+      color: var(--muted);
+      font-size: .61rem;
+      font-weight: 800;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    .rating-value {
+      color: var(--gold-2);
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .rating-value small {
+      margin-left: 2px;
+      color: var(--muted-2);
+      font-size: .62em;
+      font-weight: 600;
+    }
+
+    .rating-scale {
+      height: 5px;
+      margin-top: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+    }
+    .rating-scale span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #8a641c, var(--gold) 55%, var(--gold-2));
+    }
+
+    /* =====================================================
+       Кнопки
+       ===================================================== */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: .86rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, color .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn svg { width: 16px; height: 16px; flex: none; }
+
+    .btn-lg { padding: 13px 21px; font-size: .88rem; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f4d27a, #e0a83a);
+      color: #17120a;
+      box-shadow: 0 14px 32px -14px rgba(243, 198, 78, .7);
+    }
+    .btn-gold:hover { box-shadow: 0 18px 38px -14px rgba(243, 198, 78, .85); }
+
+    .btn-ghost {
+      border-color: var(--line);
+      background: transparent;
+      color: var(--text);
+    }
+    .btn-ghost:hover {
+      border-color: rgba(243, 198, 78, .5);
+      color: var(--gold-2);
+    }
+
+    .pick-save.is-saved {
+      background: rgba(243, 198, 78, .12);
+      border: 1px solid rgba(243, 198, 78, .42);
+      color: var(--gold-2);
+      box-shadow: none;
+    }
+    .pick-save.is-saved svg { fill: currentColor; }
+
+    /* =====================================================
+       Пустое состояние подбора
+       ===================================================== */
+
+    .empty-pick {
+      padding: 56px 24px;
+      text-align: center;
+      border: 1px dashed rgba(255, 255, 255, .16);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .02);
+      animation: rise .4s both;
+    }
+    .empty-icon { font-size: 2.4rem; }
+    .empty-pick h2 {
+      margin: 12px 0 8px;
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      line-height: 1.15;
+    }
+    .empty-pick p {
+      margin: 0 auto 22px;
+      max-width: 46ch;
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.7;
+    }
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* =====================================================
+       Все фильмы
+       ===================================================== */
+
+    .catalog { padding: 52px 0 0; }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      line-height: 1.1;
+    }
+
+    .count-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .03);
+      color: var(--muted);
+      font-size: .74rem;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 9px 9px 0;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      cursor: pointer;
+      animation: rise .5s both;
+      transition: transform .3s cubic-bezier(.22, .61, .36, 1), border-color .3s, box-shadow .3s;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(243, 198, 78, .35);
+      box-shadow: 0 32px 56px -36px rgba(0, 0, 0, .95);
+    }
+
+    .card-art {
+      position: relative;
+      flex: none;
+      aspect-ratio: 2 / 3;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--panel-2);
+    }
+    .card-art .cover { position: absolute; inset: 0; }
+
+    .cover {
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(155deg, var(--c1), var(--c2));
+    }
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .save-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 4;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .2);
+      background: rgba(10, 10, 14, .55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      cursor: pointer;
+      transition: color .2s, border-color .2s, background .2s, transform .2s;
+    }
+    .save-btn:hover {
+      border-color: rgba(243, 198, 78, .7);
+      color: var(--gold-2);
+      transform: scale(1.06);
+    }
+    .save-btn svg { width: 15px; height: 15px; }
+    .save-btn.active {
+      background: linear-gradient(135deg, #f4d27a, #e0a83a);
+      border-color: transparent;
+      color: #17120a;
+    }
+    .save-btn.active svg { fill: currentColor; }
+
+    .card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 14px 9px 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .card-duration {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .card-duration svg { width: 13px; height: 13px; }
+
+    .card-more {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      margin-top: 16px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f6d98a, #e8b53d);
+      color: #17120a;
+      font: inherit;
+      font-size: .8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: filter .2s ease, box-shadow .2s ease;
+    }
+    .card-more:hover {
+      filter: brightness(1.07);
+      color: #17120a;
+      box-shadow: 0 10px 24px -14px rgba(243, 198, 78, .8);
+    }
+    .card-more span:first-child { color: #17120a; }
+    .card-more span:last-child { color: rgba(23, 18, 10, .55); }
+
+    /* =====================================================
+       Топ-3
+       ===================================================== */
+
+    .top3 { padding: 64px 0 0; }
+
+    .section-note {
+      margin: 8px 0 0;
+      max-width: 54ch;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.65;
+    }
+
+    .chart {
+      list-style: none;
+      margin: 26px 0 0;
+      padding: 0;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) 56px;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+    .chart-row:hover { background: rgba(255, 255, 255, .03); }
+
+    .chart-rank {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-title {
+      font-size: .94rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-meta {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    .chart-bar {
+      height: 5px;
+      margin-top: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .07);
+    }
+    .chart-bar i {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #8a641c, var(--gold) 55%, var(--gold-2));
+      transition: width 1.1s cubic-bezier(.22, .61, .36, 1);
+    }
+    .chart-row.in .chart-bar i { width: var(--w); }
+
+    .chart-score {
+      text-align: right;
+      color: var(--gold-2);
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================
+       Подвал
+       ===================================================== */
+
+    .site-footer {
+      margin-top: 60px;
+      padding: 26px 0;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, .01);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .footer-inner p { margin: 0; color: var(--muted); font-size: .77rem; }
+    .footer-inner > a {
+      color: var(--muted);
+      font-size: .8rem;
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-inner > a:hover { color: var(--gold-2); }
+
+    .logo.small .logo-mark { width: 32px; height: 32px; border-radius: 10px; }
+    .logo.small .logo-mark svg { width: 17px; height: 17px; }
+    .logo.small .logo-text strong { font-size: .7rem; }
+
+    /* =====================================================
+       Модальное окно
+       ===================================================== */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(5, 5, 9, .78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+
+    .modal {
+      position: relative;
+      width: min(820px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 24px;
+      background: #151a23;
+      box-shadow: 0 40px 100px -30px #000;
+      transform: translateY(18px) scale(.98);
+      transition: transform .3s cubic-bezier(.22, .61, .36, 1);
+    }
+    .overlay.open .modal { transform: none; }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 6;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(10, 10, 14, .6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      cursor: pointer;
+      transition: border-color .2s, color .2s, transform .2s;
+    }
+    .modal-close:hover {
+      border-color: rgba(243, 198, 78, .6);
+      color: var(--gold-2);
+      transform: rotate(90deg);
+    }
+    .modal-close svg { width: 18px; height: 18px; }
+
+    .modal-inner {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+    }
+
+    .modal-poster { position: relative; min-height: 100%; }
+    .modal-poster .cover { position: absolute; inset: 0; }
+
+    .modal-content { padding: 32px 34px; }
+
+    .modal-genres {
+      margin: 0;
+      color: var(--gold);
+      font-size: .64rem;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .modal-content h2 {
+      margin: 10px 0 0;
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      line-height: 1.1;
+    }
+
+    .modal-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+    .modal-meta svg { width: 14px; height: 14px; }
+
+    .modal-rating { max-width: 320px; }
+
+    .modal-synopsis {
+      margin: 20px 0 0;
+      color: #c9c4d3;
+      font-size: .92rem;
+      line-height: 1.75;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    /* =====================================================
+       Список на вечер
+       ===================================================== */
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 105;
+      background: rgba(5, 5, 9, .62);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .drawer-backdrop.show { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 110;
+      display: flex;
+      flex-direction: column;
+      width: min(400px, 100%);
+      height: 100%;
+      border-left: 1px solid var(--line);
+      background: #0f131a;
+      transform: translateX(102%);
+      transition: transform .35s cubic-bezier(.22, .61, .36, 1);
+    }
+    .drawer.open { transform: none; }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+    .drawer-head h2 span {
+      margin-left: 6px;
+      color: var(--gold);
+      font-family: var(--font);
+      font-size: .85rem;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color .2s, border-color .2s;
+    }
+    .icon-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, .25); }
+    .icon-btn svg { width: 17px; height: 17px; }
+
+    .drawer-body {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 18px 28px;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .02);
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .saved-item:hover { border-color: rgba(243, 198, 78, .35); background: rgba(243, 198, 78, .05); }
+
+    .saved-thumb {
+      flex: none;
+      width: 44px;
+      height: 62px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: linear-gradient(155deg, var(--c1), var(--c2));
+    }
+    .saved-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .saved-info { flex: 1; min-width: 0; }
+    .saved-info h4 {
+      margin: 0;
+      font-size: .9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .saved-info p { margin: 2px 0 0; color: var(--muted); font-size: .73rem; }
+
+    .saved-score { flex: none; color: var(--gold-2); font-size: .9rem; font-weight: 800; }
+
+    .saved-remove {
+      flex: none;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color .2s, border-color .2s;
+    }
+    .saved-remove:hover { color: #ff9393; border-color: rgba(255, 147, 147, .5); }
+    .saved-remove svg { width: 14px; height: 14px; }
+
+    .drawer-empty {
+      padding: 48px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .drawer-empty span { font-size: 2rem; }
+    .drawer-empty p { margin: 12px 0 4px; color: var(--text); font-weight: 600; }
+    .drawer-empty small { display: block; font-size: .8rem; line-height: 1.6; }
+
+    /* =====================================================
+       Тост и скроллбары
+       ===================================================== */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 200;
+      max-width: min(460px, calc(100% - 32px));
+      padding: 12px 20px;
+      border: 1px solid rgba(243, 198, 78, .4);
+      border-radius: 999px;
+      background: #1b1b26;
+      color: var(--text);
+      font-size: .85rem;
+      box-shadow: 0 20px 50px -20px #000;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 16px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .modal::-webkit-scrollbar,
+    .drawer-body::-webkit-scrollbar { width: 10px; }
+
+    .modal::-webkit-scrollbar-thumb,
+    .drawer-body::-webkit-scrollbar-thumb {
+      border: 3px solid #12121a;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
+    }
+
+    /* =====================================================
+       Анимации
+       ===================================================== */
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* =====================================================
+       Адаптив
+       ===================================================== */
+
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 1024px) {
+      .pick { grid-template-columns: 270px minmax(0, 1fr); }
+      .pick-body { padding: 30px; }
+      .modal-inner { grid-template-columns: 235px minmax(0, 1fr); }
+      .modal-content { padding: 28px; }
+    }
+
+    @media (max-width: 900px) {
+      .nav { display: none; }
+      .header-inner { justify-content: space-between; }
+      .step { grid-template-columns: 1fr; gap: 12px; }
+      .step-head { align-items: center; }
+      .pick { grid-template-columns: 1fr; }
+      .pick-poster { min-height: 0; height: 320px; }
+      .pick-poster .cover img { object-position: center top; }
+      .pick-body { padding: 26px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: calc(100% - 32px); }
+      #pick, #result, #catalog, #top3 { scroll-margin-top: 82px; }
+
+      .header-inner { height: 64px; gap: 14px; }
+      .logo-mark { width: 38px; height: 38px; border-radius: 11px; }
+      .logo-mark svg { width: 20px; height: 20px; }
+      .logo-text strong { font-size: .78rem; letter-spacing: .1em; }
+      .logo-text small { font-size: .5rem; letter-spacing: .18em; }
+      .list-btn .label { display: none; }
+      .list-btn { padding: 8px 10px 8px 13px; }
+
+      .hero { padding-top: 44px; }
+      .hero h1 { font-size: clamp(2.55rem, 10.5vw, 3.6rem); }
+
+      .picker { margin-top: 26px; }
+      .step { padding: 18px; }
+      .picker-foot { padding: 13px 18px; }
+      .chip { padding: 9px 12px; font-size: .82rem; }
+
+      .result { padding-top: 22px; }
+      .pick-poster { height: 250px; }
+      .pick-poster .cover img,
+      .modal-poster .cover img { object-position: center top; }
+      .pick-body { padding: 22px; }
+      .pick-synopsis { font-size: .89rem; }
+
+      .empty-pick { padding: 40px 18px; }
+
+      .catalog { padding-top: 42px; }
+      .card-body { padding: 12px 6px 12px; }
+      .card-title { font-size: .95rem; }
+
+      .top3 { padding-top: 50px; }
+      .chart-row { grid-template-columns: 36px minmax(0, 1fr) 50px; gap: 12px; padding: 12px 6px; }
+      .chart-rank { font-size: 1.1rem; }
+      .chart-title { font-size: .88rem; }
+      .chart-score { font-size: 1rem; }
+
+      .overlay { padding: 12px; align-items: flex-start; }
+      .modal { max-height: 94vh; border-radius: 20px; }
+      .modal-inner { grid-template-columns: 1fr; }
+      .modal-poster { height: 230px; min-height: 0; }
+      .modal-poster .cover { border-radius: 20px 20px 0 0; }
+      .modal-content { padding: 22px; }
+
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 14px; }
+      .site-footer { margin-top: 46px; }
+    }
+
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .card { padding: 7px 7px 0; border-radius: 16px; }
+      .card-art { border-radius: 10px; }
+      .card-body { padding: 10px 4px 11px; }
+      .card-title { font-size: .88rem; }
+      .card-duration { font-size: .7rem; }
+      .rating-label { font-size: .56rem; letter-spacing: .12em; }
+      .rating-value { font-size: 1.02rem; }
+      .rating-scale { height: 4px; margin-top: 6px; }
+      .card-more { margin-top: 12px; padding: 8px 10px; font-size: .74rem; }
+
+      .save-btn { top: 8px; right: 8px; width: 31px; height: 31px; }
+
+      .pick-title { font-size: 1.8rem; }
+      .pick-actions .btn { flex: 1; }
+
+      .hero h1 { font-size: clamp(2.35rem, 11vw, 3rem); }
+      .empty-actions .btn { flex: 1; }
+      .modal-actions .btn { flex: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .chart-row .chart-bar i { width: var(--w); }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="skip-link" href="#pick">Перейти к подбору фильма</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="#top" aria-label="КиноРейтинг — на главную">
+        <span class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="2.2"/>
+            <circle cx="12" cy="6.4" r="1.6"/>
+            <circle cx="12" cy="17.6" r="1.6"/>
+            <circle cx="6.4" cy="12" r="1.6"/>
+            <circle cx="17.6" cy="12" r="1.6"/>
+          </svg>
+        </span>
+        <span class="logo-text">
+          <strong>КИНОРЕЙТИНГ</strong>
+          <small>школьный киноклуб</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Навигация по странице">
+        <a href="#pick">Подбор</a>
+        <a href="#catalog">Все фильмы</a>
+        <a href="#top3">Топ-3</a>
+      </nav>
+
+      <button class="list-btn" id="listBtn" type="button" aria-expanded="false" aria-controls="drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/>
+        </svg>
+        <span class="label">Мой список</span>
+        <b class="count" id="listCount">0</b>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <section class="hero wrap">
+      <p class="eyebrow">школьный киноклуб · 20 фильмов</p>
+      <h1>Что посмотреть<br><em>сегодня?</em></h1>
+      <p class="hero-sub">Подбери фильм по свободному времени и рейтингу</p>
+
+      <div class="picker" id="pick">
+        <div class="step">
+          <div class="step-head">
+            <span class="step-num" aria-hidden="true">1</span>
+            <div>
+              <p class="step-title">Сколько у вас времени?</p>
+            </div>
+          </div>
+          <div class="chips" id="timeChips" role="group" aria-label="Сколько времени есть на фильм"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="step-num" aria-hidden="true">2</span>
+            <div>
+              <p class="step-title">Начиная с какого рейтинга?</p>
+            </div>
+          </div>
+          <div class="chips" id="ratingChips" role="group" aria-label="Минимальный рейтинг фильма"></div>
+        </div>
+
+        <div class="picker-foot">
+          <p class="match-line" aria-live="polite">
+            Подходит <b id="matchCount">20</b> <span id="matchWord">фильмов</span>
+          </p>
+          <button class="link-btn" id="resetBtn" type="button" hidden>Сбросить подбор</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap result" id="result" aria-label="Совет на вечер">
+      <div id="pickCard"></div>
+      <div class="empty-pick" id="emptyPick" hidden></div>
+    </section>
+
+    <section class="wrap catalog" id="catalog" aria-label="Все фильмы">
+      <div class="section-head">
+        <h2>Все фильмы</h2>
+        <span class="count-pill" id="catalogCount"></span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="wrap top3" id="top3">
+      <div class="section-head">
+        <h2>Топ-3 по рейтингу</h2>
+      </div>
+      <p class="section-note">Лучшие три фильма каталога — от большего рейтинга к меньшему.</p>
+      <ol class="chart" id="chart"></ol>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="logo small" href="#top" aria-label="КиноРейтинг — наверх">
+        <span class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="2.2"/>
+            <circle cx="12" cy="6.4" r="1.6"/>
+            <circle cx="12" cy="17.6" r="1.6"/>
+            <circle cx="6.4" cy="12" r="1.6"/>
+            <circle cx="17.6" cy="12" r="1.6"/>
+          </svg>
+        </span>
+        <span class="logo-text"><strong>КИНОРЕЙТИНГ</strong></span>
+      </a>
+      <p>© 2026 КиноРейтинг. Школьный киноклуб: постеры принадлежат правообладателям.</p>
+      <a href="#top">Наверх ↑</a>
+    </div>
+  </footer>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Информация о фильме"></div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <aside class="drawer" id="drawer" aria-label="Список фильмов на вечер" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Список на вечер <span id="drawerCount">0</span></h2>
+      <button class="icon-btn" type="button" data-close-drawer aria-label="Закрыть список">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    /* =====================================================
+       Данные
+       ===================================================== */
+
+    const FILMS = [
+      {
+        id: 1,
+        title: "Курьер",
+        year: 1986,
+        genre: "драма",
+        minutes: 88,
+        rating: 8.1,
+        poster: "img/kurier.jpg",
+        synopsis: "Выпускник не знает, куда идти дальше. Случайное знакомство с необычной семьёй помогает ему впервые услышать собственный голос.",
+        colors: ["#3a2f2a", "#8a5a3c"]
+      },
+      {
+        id: 2,
+        title: "Чучело",
+        year: 1983,
+        genre: "драма",
+        minutes: 127,
+        rating: 8.0,
+        poster: "img/chuchelo.jpg",
+        synopsis: "Новая ученица берёт на себя чужую вину, и класс устраивает ей жестокое испытание. Фильм о чести, трусости и цене молчания.",
+        colors: ["#3b211d", "#8a4a3a"]
+      },
+      {
+        id: 3,
+        title: "Добро пожаловать, или Посторонним вход воспрещён",
+        year: 1964,
+        genre: "комедия",
+        minutes: 74,
+        rating: 8.3,
+        poster: "img/dobro-pozhalovat.jpg",
+        synopsis: "Мальчика выгоняют из пионерлагеря, но он решает вернуться — и попадает в водоворот взрослых запретов и детской смекалки.",
+        colors: ["#20361f", "#8a9a4a"]
+      },
+      {
+        id: 4,
+        title: "Республика ШКИД",
+        year: 1966,
+        genre: "драма",
+        minutes: 100,
+        rating: 8.0,
+        poster: "img/respublika-shkid.jpg",
+        synopsis: "Школа имени Достоевского для беспризорников: строгий директор и его воспитанники учатся жить по новым правилам.",
+        colors: ["#2b241c", "#7a5a3a"]
+      },
+      {
+        id: 5,
+        title: "Вам и не снилось…",
+        year: 1980,
+        genre: "мелодрама",
+        minutes: 86,
+        rating: 8.1,
+        poster: "img/vam-i-ne-snilos.jpg",
+        synopsis: "Ромео и Джульетта из школьного двора: первая любовь, родительские запреты и попытка отстоять своё чувство.",
+        colors: ["#3a2438", "#9a5a8a"]
+      },
+      {
+        id: 6,
+        title: "Розыгрыш",
+        year: 1976,
+        genre: "драма",
+        minutes: 94,
+        rating: 7.7,
+        poster: "img/rozygrysh.jpg",
+        synopsis: "Учительница литературы пытается разобраться, кто и зачем сорвал урок. Школьный конфликт превращается в разговор о взрослении.",
+        colors: ["#1f2b3a", "#5a7a9a"]
+      },
+      {
+        id: 7,
+        title: "Ключ без права передачи",
+        year: 1976,
+        genre: "драма",
+        minutes: 99,
+        rating: 7.5,
+        poster: "img/klyuch-bez-prava.jpg",
+        synopsis: "Молодая учительница приходит в школу, где всё решено заранее. Ей предстоит найти общий язык с классом и с самой собой.",
+        colors: ["#2a2a35", "#6a6a8a"]
+      },
+      {
+        id: 8,
+        title: "Дикая собака Динго",
+        year: 1962,
+        genre: "драма",
+        minutes: 97,
+        rating: 7.6,
+        poster: "img/dikaya-sobaka-dingo.jpg",
+        synopsis: "Первое чувство, ревность и расставание глазами подростка. Тихая история о том, как трудно быть честным с собой.",
+        colors: ["#2a3a44", "#7a9aa8"]
+      },
+      {
+        id: 9,
+        title: "Общество мёртвых поэтов",
+        year: 1989,
+        genre: "драма",
+        minutes: 128,
+        rating: 8.1,
+        poster: "img/obschestvo-mertvyh-poetov.jpg",
+        synopsis: "Новый учитель литературы учит мальчиков из закрытой школы смотреть на мир по-своему — и отвечать за этот выбор.",
+        colors: ["#1c2a24", "#5a7a5a"]
+      },
+      {
+        id: 10,
+        title: "Гарри Поттер и философский камень",
+        year: 2001,
+        genre: "фэнтези",
+        minutes: 152,
+        rating: 7.6,
+        poster: "img/garri-potter-1.jpg",
+        synopsis: "Одиннадцатилетний Гарри узнаёт, что он волшебник, и впервые попадает в Хогвартс — школу, где дружба важнее заклинаний.",
+        colors: ["#1a1a3a", "#6a5a9a"]
+      },
+      {
+        id: 11,
+        title: "Хористы",
+        year: 2004,
+        genre: "драма",
+        minutes: 97,
+        rating: 7.8,
+        poster: "img/horisty.jpg",
+        synopsis: "Учитель музыки в интернате для трудных подростков собирает хор и постепенно возвращает детям веру в себя.",
+        colors: ["#2a2620", "#8a7a5a"]
+      },
+      {
+        id: 12,
+        title: "Звёздочки на земле",
+        year: 2007,
+        genre: "драма",
+        minutes: 165,
+        rating: 8.3,
+        poster: "img/zvyozdochki-na-zemle.jpg",
+        synopsis: "Мальчик с дислексией слышит только упрёки, пока в школе не появляется учитель, готовый увидеть в нём талант.",
+        colors: ["#2a2038", "#7a5a9a"]
+      },
+      {
+        id: 13,
+        title: "Вверх",
+        year: 2009,
+        genre: "анимация",
+        minutes: 96,
+        rating: 8.3,
+        poster: "img/vverh.jpg",
+        synopsis: "Старик привязывает к дому тысячи шаров и отправляется в полёт мечты. Вместе с юным попутчиком он находит новое приключение.",
+        colors: ["#243a4a", "#7aaac0"]
+      },
+      {
+        id: 14,
+        title: "Король Лев",
+        year: 1994,
+        genre: "анимация",
+        minutes: 88,
+        rating: 8.5,
+        poster: "img/korol-lev.jpg",
+        synopsis: "Львёнок Симба теряет отца и дом, но взрослеет, чтобы вернуться и восстановить справедливость в прайде.",
+        colors: ["#3a2a1a", "#c08a3a"]
+      },
+      {
+        id: 15,
+        title: "Тайна Коко",
+        year: 2017,
+        genre: "анимация",
+        minutes: 105,
+        rating: 8.4,
+        poster: "img/tayna-koko.jpg",
+        synopsis: "Мальчик мечтает о музыке, но семья запрещает ей заниматься. В День мёртвых он попадает в мир предков и узнаёт историю рода.",
+        colors: ["#2a1a3a", "#c05a7a"]
+      },
+      {
+        id: 16,
+        title: "В поисках Немо",
+        year: 2003,
+        genre: "анимация",
+        minutes: 100,
+        rating: 8.1,
+        poster: "img/v-poiskah-nemo.jpg",
+        synopsis: "Рыба-клоун отправляется через океан на поиски сына. История о родительском страхе и смелости отпустить.",
+        colors: ["#1a3a5a", "#4aa0c0"]
+      },
+      {
+        id: 17,
+        title: "Мальчик в полосатой пижаме",
+        year: 2008,
+        genre: "драма",
+        minutes: 94,
+        rating: 7.8,
+        poster: "img/malchik-v-poloskatoi-pizhame.jpg",
+        synopsis: "Сын коменданта лагеря дружит с мальчиком по ту сторону забора. История о невинности, которая не видит границ.",
+        colors: ["#2a2a2a", "#7a6a5a"]
+      },
+      {
+        id: 18,
+        title: "Жизнь Пи",
+        year: 2012,
+        genre: "приключения",
+        minutes: 127,
+        rating: 7.9,
+        poster: "img/zhizn-pi.jpg",
+        synopsis: "После кораблекрушения подросток оказывается в лодке с тигром. Океан, страх и вера становятся его главными учителями.",
+        colors: ["#1a3a4a", "#4a8aa0"]
+      },
+      {
+        id: 19,
+        title: "Игры разума",
+        year: 2001,
+        genre: "драма",
+        minutes: 135,
+        rating: 8.2,
+        poster: "img/igry-razuma.jpg",
+        synopsis: "Математик с тяжёлым заболеванием пытается отличить реальность от собственных видений и продолжить работу.",
+        colors: ["#1f2a2a", "#5a7a7a"]
+      },
+      {
+        id: 20,
+        title: "Король говорит!",
+        year: 2010,
+        genre: "драма",
+        minutes: 118,
+        rating: 8.0,
+        poster: "img/korol-govorit.jpg",
+        synopsis: "Будущий король борется с заиканием, а его необычный логопед помогает ему обрести голос — и уверенность.",
+        colors: ["#2a2a3a", "#6a6a8a"]
+      }
+    ];
+
+    const TIME_OPTIONS = [
+      { id: 'any', label: 'Любое', test: () => true },
+      { id: 'short', label: 'До 1,5 ч', test: (m) => m <= 90 },
+      { id: 'mid', label: '1,5–2 ч', test: (m) => m > 90 && m <= 120 },
+      { id: 'long', label: 'Больше 2 ч', test: (m) => m > 120 }
+    ];
+
+    const RATING_OPTIONS = [
+      { id: 'any', label: 'Любой', min: 0 },
+      { id: '8', label: '8+', min: 8 },
+      { id: '8.4', label: '8,4+', min: 8.4 }
+    ];
+
+    /* =====================================================
+       Обложки: постеры лежат в папке img
+       ===================================================== */
+
+    function coverSource(film) {
+      return film.poster || '';
+    }
+
+    /* =====================================================
+       Утилиты
+       ===================================================== */
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+    const filmById = (id) => FILMS.find((film) => film.id === Number(id));
+
+    const formatDuration = (minutes) => minutes + ' мин';
+
+    const ratingText = (rating) => rating.toFixed(1).replace('.', ',');
+
+    const plural = (n, forms) => {
+      const n10 = n % 10;
+      const n100 = n % 100;
+      if (n10 === 1 && n100 !== 11) return forms[0];
+      if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return forms[1];
+      return forms[2];
+    };
+
+    const bookmarkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg>';
+    const clockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
+    const closeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    const shuffleIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4l4 12h4l3-3"/><path d="M17 3l3 3-3 3"/><path d="M3 18h4l2-6"/><path d="M14 6h3l3 3"/></svg>';
+
+    /* =====================================================
+       Состояние
+       ===================================================== */
+
+    const state = { time: 'any', rating: 'any', idx: 0 };
+
+    let saved = new Set();
+    try {
+      const stored = JSON.parse(localStorage.getItem('kinoreiting:saved:v2') || '[]');
+      if (Array.isArray(stored)) saved = new Set(stored.map(Number));
+    } catch (error) {
+      saved = new Set();
+    }
+
+    let currentList = [];
+    let pendingFix = null;
+    let modalOpen = false;
+    let drawerOpen = false;
+    let toastTimer = null;
+
+    const els = {
+      timeChips: $('#timeChips'),
+      ratingChips: $('#ratingChips'),
+      matchCount: $('#matchCount'),
+      matchWord: $('#matchWord'),
+      resetBtn: $('#resetBtn'),
+      pickCard: $('#pickCard'),
+      emptyPick: $('#emptyPick'),
+      catalog: $('#catalog'),
+      grid: $('#grid'),
+      catalogCount: $('#catalogCount'),
+      chart: $('#chart'),
+      listCount: $('#listCount'),
+      listBtn: $('#listBtn'),
+      overlay: $('#overlay'),
+      modal: $('#modal'),
+      drawer: $('#drawer'),
+      drawerBackdrop: $('#drawerBackdrop'),
+      drawerBody: $('#drawerBody'),
+      drawerCount: $('#drawerCount'),
+      toast: $('#toast')
+    };
+
+    /* =====================================================
+       Подбор
+       ===================================================== */
+
+    function filterFilms(timeId, ratingId) {
+      const time = TIME_OPTIONS.find((option) => option.id === timeId) || TIME_OPTIONS[0];
+      const rating = RATING_OPTIONS.find((option) => option.id === ratingId) || RATING_OPTIONS[0];
+
+      return FILMS
+        .filter((film) => time.test(film.minutes) && film.rating >= rating.min - 1e-9)
+        .sort((a, b) => b.rating - a.rating || a.minutes - b.minutes);
+    }
+
+    function buildChips() {
+      els.timeChips.innerHTML = TIME_OPTIONS.map((option) => `
+        <button type="button" class="chip" data-time="${option.id}" aria-pressed="false">
+          <span>${option.label}</span><span class="chip-count">0</span>
+        </button>
+      `).join('');
+
+      els.ratingChips.innerHTML = RATING_OPTIONS.map((option) => `
+        <button type="button" class="chip" data-rating="${option.id}" aria-pressed="false">
+          <span>${option.label}</span><span class="chip-count">0</span>
+        </button>
+      `).join('');
+    }
+
+    function syncChips() {
+      $$('[data-time]', els.timeChips).forEach((button) => {
+        const active = button.dataset.time === state.time;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+        button.querySelector('.chip-count').textContent = filterFilms(button.dataset.time, state.rating).length;
+      });
+
+      $$('[data-rating]', els.ratingChips).forEach((button) => {
+        const active = button.dataset.rating === state.rating;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+        button.querySelector('.chip-count').textContent = filterFilms(state.time, button.dataset.rating).length;
+      });
+    }
+
+    function updateSummary() {
+      els.matchCount.textContent = currentList.length;
+      els.matchWord.textContent = plural(currentList.length, ['фильм', 'фильма', 'фильмов']);
+      els.resetBtn.hidden = state.time === 'any' && state.rating === 'any';
+    }
+
+    /* =====================================================
+       Разметка карточек
+       ===================================================== */
+
+    function coverHTML(film) {
+      const src = coverSource(film);
+      return `<div class="cover" style="--c1:${film.colors[0]};--c2:${film.colors[1]}">
+        ${src ? `<img src="${src}" alt="Постер фильма «${film.title}»" loading="lazy" decoding="async">` : ''}
+      </div>`;
+    }
+
+    function ratingHTML(film, extraClass = '') {
+      return `<div class="rating-block ${extraClass}">
+        <div class="rating-head">
+          <span class="rating-label">Рейтинг</span>
+          <span class="rating-value">${ratingText(film.rating)}<small>/ 10</small></span>
+        </div>
+        <div class="rating-scale" aria-hidden="true">
+          <span style="width:${film.rating * 10}%"></span>
+        </div>
+      </div>`;
+    }
+
+    function saveButtonHTML(film) {
+      const on = saved.has(film.id);
+      return `<button type="button" class="save-btn ${on ? 'active' : ''}" data-save="${film.id}" aria-pressed="${on}" aria-label="${on ? 'Убрать из списка' : 'Добавить в список'}: ${film.title}">
+        ${bookmarkIcon}
+      </button>`;
+    }
+
+    function cardHTML(film) {
+      return `<article class="card" data-open="${film.id}">
+        <div class="card-art">
+          ${coverHTML(film)}
+          ${saveButtonHTML(film)}
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">${film.title}</h3>
+          <p class="card-duration">${clockIcon}${formatDuration(film.minutes)}</p>
+          ${ratingHTML(film)}
+          <button type="button" class="card-more" data-open="${film.id}">
+            <span>Подробнее</span><span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </article>`;
+    }
+
+    /* =====================================================
+       Рендер подбора
+       ===================================================== */
+
+    function renderPick() {
+      if (currentList.length === 0) {
+        els.pickCard.hidden = true;
+        els.pickCard.innerHTML = '';
+        els.emptyPick.hidden = false;
+        pendingFix = computeFix();
+
+        els.emptyPick.innerHTML = `
+          <div class="empty-icon" aria-hidden="true">🎬</div>
+          <h2>Под эти параметры ничего нет</h2>
+          <p>Попробуйте добавить времени или снизить минимальный рейтинг — покажем, что подойдёт.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-gold" id="fixBtn">${pendingFix.label}</button>
+            <button type="button" class="btn btn-ghost" id="resetEmpty">Сбросить подбор</button>
+          </div>
+        `;
+        return;
+      }
+
+      els.emptyPick.hidden = true;
+      const film = currentList[state.idx];
+      const on = saved.has(film.id);
+
+      els.pickCard.hidden = false;
+      els.pickCard.innerHTML = `
+        <article class="pick">
+          <div class="pick-poster" data-open="${film.id}" role="button" tabindex="0" aria-label="Подробнее о фильме «${film.title}»">
+            ${coverHTML(film)}
+          </div>
+          <div class="pick-body">
+            <p class="eyebrow">совет на вечер</p>
+            <h2 class="pick-title">
+              <button type="button" class="title-btn" data-open="${film.id}">${film.title}</button>
+            </h2>
+            <p class="pick-duration">${clockIcon}${formatDuration(film.minutes)}</p>
+            ${ratingHTML(film, 'pick-rating')}
+            <p class="pick-synopsis">${film.synopsis}</p>
+            <div class="pick-actions">
+              <button type="button" class="btn btn-gold btn-lg pick-save ${on ? 'is-saved' : ''}" data-save="${film.id}" aria-pressed="${on}">
+                ${bookmarkIcon}
+                <span class="pick-label">${on ? 'В списке на вечер' : 'Запомнить на вечер'}</span>
+              </button>
+              ${currentList.length > 1 ? `<button type="button" class="btn btn-ghost btn-lg" id="anotherBtn">${shuffleIcon}<span>Другой вариант</span></button>` : ''}
+            </div>
+            <p class="pick-note">${currentList.length > 1 ? `Вариант ${state.idx + 1} из ${currentList.length}` : 'Единственный фильм под эти параметры'}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGrid() {
+      if (currentList.length === 0) {
+        els.catalog.hidden = true;
+        els.grid.innerHTML = '';
+        return;
+      }
+
+      els.catalog.hidden = false;
+      els.catalogCount.textContent = `${currentList.length} ${plural(currentList.length, ['фильм', 'фильма', 'фильмов'])}`;
+      els.grid.innerHTML = currentList.map(cardHTML).join('');
+
+      $$('.card', els.grid).forEach((card, index) => {
+        card.style.animationDelay = Math.min(index * 28, 360) + 'ms';
+      });
+    }
+
+    function computeFix() {
+      const current = RATING_OPTIONS.find((option) => option.id === state.rating) || RATING_OPTIONS[0];
+      const lowerRatings = RATING_OPTIONS
+        .filter((option) => option.min < current.min)
+        .sort((a, b) => b.min - a.min);
+
+      for (const option of lowerRatings) {
+        if (filterFilms(state.time, option.id).length > 0) {
+          return {
+            label: option.id === 'any' ? 'Показать любые оценки' : `Показать с рейтингом ${option.label}`,
+            apply: () => { state.rating = option.id; }
+          };
+        }
+      }
+
+      if (state.time !== 'any') {
+        return { label: 'Искать любое время', apply: () => { state.time = 'any'; } };
+      }
+
+      return {
+        label: 'Сбросить подбор',
+        apply: () => { state.time = 'any'; state.rating = 'any'; }
+      };
+    }
+
+    function resetAll() {
+      state.time = 'any';
+      state.rating = 'any';
+      state.idx = 0;
+      render();
+    }
+
+    function render() {
+      currentList = filterFilms(state.time, state.rating);
+      if (state.idx >= currentList.length) state.idx = 0;
+
+      syncChips();
+      renderPick();
+      renderGrid();
+      updateSummary();
+      syncSavedUI();
+    }
+
+    /* =====================================================
+       Топ-3
+       ===================================================== */
+
+    function renderChart() {
+      const top = [...FILMS]
+        .sort((a, b) => b.rating - a.rating || a.minutes - b.minutes)
+        .slice(0, 3);
+
+      els.chart.innerHTML = top.map((film, index) => {
+        const width = (film.rating * 10).toFixed(1);
+        return `<li class="chart-row" data-open="${film.id}" tabindex="0" role="button" aria-label="${film.title}, рейтинг ${ratingText(film.rating)} из 10">
+          <span class="chart-rank">${String(index + 1).padStart(2, '0')}</span>
+          <div class="chart-main">
+            <div class="chart-title">${film.title}</div>
+            <div class="chart-meta">${formatDuration(film.minutes)}</div>
+            <div class="chart-bar"><i style="--w:${width}%"></i></div>
+          </div>
+          <span class="chart-score">${ratingText(film.rating)}</span>
+        </li>`;
+      }).join('');
+
+      const rows = $$('.chart-row', els.chart);
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.35 });
+
+        rows.forEach((row) => observer.observe(row));
+      } else {
+        rows.forEach((row) => row.classList.add('in'));
+      }
+    }
+
+    /* =====================================================
+       Список на вечер
+       ===================================================== */
+
+    function persistSaved() {
+      try {
+        localStorage.setItem('kinoreiting:saved:v2', JSON.stringify(Array.from(saved)));
+      } catch (error) {
+        /* без сохранения — просто продолжаем */
+      }
+    }
+
+    function syncSavedUI() {
+      els.listCount.textContent = saved.size;
+      els.drawerCount.textContent = saved.size;
+
+      $$('[data-save]').forEach((button) => {
+        const id = Number(button.dataset.save);
+        const on = saved.has(id);
+        button.classList.toggle('active', on);
+        button.setAttribute('aria-pressed', String(on));
+
+        if (button.classList.contains('pick-save')) {
+          button.classList.toggle('is-saved', on);
+          const label = button.querySelector('.pick-label');
+          if (label) label.textContent = on ? 'В списке на вечер' : 'Запомнить на вечер';
+        } else if (button.classList.contains('modal-save')) {
+          button.classList.toggle('btn-gold', on);
+          button.classList.toggle('btn-ghost', !on);
+          const label = button.querySelector('.save-label');
+          if (label) label.textContent = on ? 'В списке на вечер' : 'Запомнить на вечер';
+        } else {
+          const film = filmById(id);
+          if (film) {
+            button.setAttribute('aria-label', `${on ? 'Убрать из списка' : 'Добавить в список'}: ${film.title}`);
+          }
+        }
+      });
+    }
+
+    function toggleSaved(id) {
+      const film = filmById(id);
+      if (!film) return;
+
+      const wasSaved = saved.has(id);
+      if (wasSaved) saved.delete(id);
+      else saved.add(id);
+
+      persistSaved();
+      syncSavedUI();
+      if (drawerOpen) renderDrawer();
+
+      toast(wasSaved
+        ? `«${film.title}» убран из списка на вечер`
+        : `«${film.title}» сохранён на вечер`);
+    }
+
+    function renderDrawer() {
+      const list = Array.from(saved).map(filmById).filter(Boolean);
+      els.drawerCount.textContent = list.length;
+
+      if (list.length === 0) {
+        els.drawerBody.innerHTML = `<div class="drawer-empty">
+          <span aria-hidden="true">🍿</span>
+          <p>Список пока пуст</p>
+          <small>Нажмите «Запомнить на вечер» или закладку на обложке — фильм появится здесь.</small>
+        </div>`;
+        return;
+      }
+
+      els.drawerBody.innerHTML = list.map((film) => `
+        <div class="saved-item" data-open="${film.id}">
+          <div class="saved-thumb" style="--c1:${film.colors[0]};--c2:${film.colors[1]}">
+            ${coverSource(film) ? `<img src="${coverSource(film)}" alt="" loading="lazy">` : ''}
+          </div>
+          <div class="saved-info">
+            <h4>${film.title}</h4>
+            <p>${formatDuration(film.minutes)} · рейтинг ${ratingText(film.rating)}</p>
+          </div>
+          <span class="saved-score">${ratingText(film.rating)}</span>
+          <button type="button" class="saved-remove" data-remove="${film.id}" aria-label="Убрать «${film.title}» из списка">
+            ${closeIcon}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    /* =====================================================
+       Модальное окно
+       ===================================================== */
+
+    function buildModal(film) {
+      const on = saved.has(film.id);
+
+      return `
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">${closeIcon}</button>
+        <div class="modal-inner">
+          <div class="modal-poster">${coverHTML(film)}</div>
+          <div class="modal-content">
+            <p class="modal-genres">${film.year} · ${film.genre}</p>
+            <h2>${film.title}</h2>
+            <p class="modal-meta">${clockIcon}${formatDuration(film.minutes)}</p>
+            ${ratingHTML(film, 'modal-rating')}
+            <p class="modal-synopsis">${film.synopsis}</p>
+            <div class="modal-actions">
+              <button type="button" class="btn ${on ? 'btn-gold' : 'btn-ghost'} modal-save" data-save="${film.id}">
+                ${bookmarkIcon}
+                <span class="save-label">${on ? 'В списке на вечер' : 'Запомнить на вечер'}</span>
+              </button>
+              <button type="button" class="btn btn-ghost" data-close-modal>Закрыть</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openModal(id) {
+      const film = filmById(id);
+      if (!film) return;
+
+      if (drawerOpen) closeDrawer();
+
+      modalOpen = true;
+      els.modal.innerHTML = buildModal(film);
+      els.overlay.classList.add('open');
+      els.overlay.setAttribute('aria-hidden', 'false');
+      updateScrollLock();
+      els.modal.scrollTop = 0;
+
+      requestAnimationFrame(() => {
+        const closeButton = $('.modal-close', els.modal);
+        if (closeButton) closeButton.focus({ preventScroll: true });
+      });
+    }
+
+    function closeModal() {
+      if (!modalOpen) return;
+      modalOpen = false;
+      els.overlay.classList.remove('open');
+      els.overlay.setAttribute('aria-hidden', 'true');
+      updateScrollLock();
+    }
+
+    /* =====================================================
+       Шторка
+       ===================================================== */
+
+    function openDrawer() {
+      drawerOpen = true;
+      renderDrawer();
+      els.drawer.classList.add('open');
+      els.drawer.setAttribute('aria-hidden', 'false');
+      els.drawerBackdrop.classList.add('show');
+      els.listBtn.setAttribute('aria-expanded', 'true');
+      updateScrollLock();
+    }
+
+    function closeDrawer() {
+      if (!drawerOpen) return;
+      drawerOpen = false;
+      els.drawer.classList.remove('open');
+      els.drawer.setAttribute('aria-hidden', 'true');
+      els.drawerBackdrop.classList.remove('show');
+      els.listBtn.setAttribute('aria-expanded', 'false');
+      updateScrollLock();
+    }
+
+    function updateScrollLock() {
+      document.body.style.overflow = modalOpen || drawerOpen ? 'hidden' : '';
+    }
+
+    function toast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2400);
+    }
+
+    /* =====================================================
+       События
+       ===================================================== */
+
+    els.timeChips.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-time]');
+      if (!button) return;
+      state.time = button.dataset.time;
+      state.idx = 0;
+      render();
+    });
+
+    els.ratingChips.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-rating]');
+      if (!button) return;
+      state.rating = button.dataset.rating;
+      state.idx = 0;
+      render();
+    });
+
+    els.resetBtn.addEventListener('click', resetAll);
+    els.listBtn.addEventListener('click', openDrawer);
+    els.drawerBackdrop.addEventListener('click', closeDrawer);
+
+    els.overlay.addEventListener('click', (event) => {
+      if (event.target === els.overlay) closeModal();
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      if (target.closest('[data-close-modal]')) {
+        closeModal();
+        return;
+      }
+
+      if (target.closest('[data-close-drawer]')) {
+        closeDrawer();
+        return;
+      }
+
+      if (target.closest('#anotherBtn')) {
+        if (currentList.length > 1) {
+          state.idx = (state.idx + 1) % currentList.length;
+          render();
+          requestAnimationFrame(() => {
+            const button = $('#anotherBtn');
+            if (button) button.focus({ preventScroll: true });
+          });
+        }
+        return;
+      }
+
+      if (target.closest('#fixBtn')) {
+        if (pendingFix) {
+          pendingFix.apply();
+          pendingFix = null;
+          state.idx = 0;
+          render();
+        }
+        return;
+      }
+
+      if (target.closest('#resetEmpty')) {
+        resetAll();
+        return;
+      }
+
+      const saveButton = target.closest('[data-save]');
+      if (saveButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleSaved(Number(saveButton.dataset.save));
+        return;
+      }
+
+      const removeButton = target.closest('[data-remove]');
+      if (removeButton) {
+        event.stopPropagation();
+        toggleSaved(Number(removeButton.dataset.remove));
+        return;
+      }
+
+      const openTrigger = target.closest('[data-open]');
+      if (openTrigger) {
+        openModal(Number(openTrigger.dataset.open));
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (modalOpen) closeModal();
+        else if (drawerOpen) closeDrawer();
+        return;
+      }
+
+      if (event.key === 'Enter' || event.key === ' ') {
+        const target = event.target;
+        if (target instanceof Element && target.matches('[data-open]') && target.tagName !== 'BUTTON') {
+          event.preventDefault();
+          openModal(Number(target.dataset.open));
+        }
+      }
+    });
+
+    /* =====================================================
+       Старт
+       ===================================================== */
+
+    buildChips();
+    render();
+    renderChart();
+  </script>
+</body>
+</html>
